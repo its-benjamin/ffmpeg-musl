@@ -8,7 +8,9 @@
 # 9.0.2 package cannot silently break a download/convert/music path. The
 # only removals are ffplay, docs and debug symbols.
 #
-# Release asset: a tar of the runtime tree (`bin/` + `lib/`).
+# Release asset: a tar of the runtime tree (`bin/`, `lib/`, `CONTENTS`).
+# CONTENTS records the configure line, hwaccels, hardware encoders/decoders and
+# codec counts, so a consumer can diff two dated tags without downloading either.
 # It links Alpine's shared musl libraries, so the artifact is small and
 # hardware acceleration (VAAPI/QSV) uses the system drivers.
 
@@ -140,6 +142,24 @@ RUN set -eux; \
     rm -rf /opt/ffmpeg/include /opt/ffmpeg/share /opt/ffmpeg/lib/pkgconfig; \
     /opt/ffmpeg/bin/ffmpeg -version; \
     /opt/ffmpeg/bin/ffprobe -version; \
+    { \
+        /opt/ffmpeg/bin/ffmpeg -hide_banner -version | sed -n '1p'; \
+        /opt/ffmpeg/bin/ffmpeg -hide_banner -version | sed -n 's/^  configuration: //p'; \
+        echo; \
+        echo '# hwaccels'; \
+        /opt/ffmpeg/bin/ffmpeg -hide_banner -hwaccels | sed '1d' | sort; \
+        echo; \
+        echo '# hardware encoders'; \
+        /opt/ffmpeg/bin/ffmpeg -hide_banner -encoders | grep -E 'vaapi|qsv|nvenc|amf|v4l2m2m|videotoolbox' | sed 's/^ *//' | sort; \
+        echo; \
+        echo '# hardware decoders'; \
+        /opt/ffmpeg/bin/ffmpeg -hide_banner -decoders | grep -E 'vaapi|qsv|cuvid|v4l2m2m' | sed 's/^ *//' | sort; \
+        echo; \
+        echo '# counts'; \
+        printf 'video encoders: %s\n' "$(/opt/ffmpeg/bin/ffmpeg -hide_banner -encoders | grep -cE '^ V')"; \
+        printf 'audio encoders: %s\n' "$(/opt/ffmpeg/bin/ffmpeg -hide_banner -encoders | grep -cE '^ A')"; \
+        printf 'filters: %s\n' "$(/opt/ffmpeg/bin/ffmpeg -hide_banner -filters | grep -vc '^Filters:')"; \
+    } > /opt/ffmpeg/CONTENTS; \
     rm -rf /tmp/ffmpeg* /tmp/ffsrc
 
 # Export: runtime tree only.

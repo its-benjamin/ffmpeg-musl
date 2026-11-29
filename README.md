@@ -25,7 +25,10 @@ SHA256SUMS
 ```
 
 `<arch>` is `x86_64` or `aarch64`. Tarballs contain `ffmpeg/bin/ffmpeg`,
-`ffmpeg/bin/ffprobe`, `ffmpeg/lib/libav*.so*`, and FFmpeg `COPYING.*`.
+`ffmpeg/bin/ffprobe`, `ffmpeg/lib/libav*.so*`, `ffmpeg/CONTENTS`, and FFmpeg
+`COPYING.*`. `CONTENTS` lists the configure line, hwaccels, hardware
+encoders/decoders and codec counts, so two dated tags can be diffed without
+downloading either tarball.
 Binaries carry `-Wl,-rpath,/opt/ffmpeg/lib`; `ffplay`, docs, and debug symbols
 are not included. x86_64 enables VAAPI and QSV (libvpl); aarch64 enables VAAPI.
 
