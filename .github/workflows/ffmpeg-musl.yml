@@ -24,7 +24,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [full, trimmed]
         arch: [x86_64, aarch64]
     runs-on: ${{ matrix.arch == 'x86_64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     steps:
@@ -32,9 +31,8 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
-      - name: Build FFmpeg 9.1 (${{ matrix.variant }}, ${{ matrix.arch }})
+      - name: Build FFmpeg 9.1 (${{ matrix.arch }})
         env:
-          VARIANT: ${{ matrix.variant }}
           ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
@@ -51,25 +49,24 @@ jobs:
             --build-arg FFMPEG_VERSION="$SOURCE_VERSION" \
             --build-arg FFMPEG_SOURCE_URL="$SOURCE_URL" \
             --build-arg FFMPEG_SHA256="$SHA" \
-            -f "docker/ffmpeg-musl/$VARIANT/Dockerfile" \
-            "docker/ffmpeg-musl/$VARIANT"
+            -f docker/ffmpeg-musl/full/Dockerfile \
+            docker/ffmpeg-musl/full
           test -x dist/opt/ffmpeg/bin/ffmpeg
           test -x dist/opt/ffmpeg/bin/ffprobe
 
       - name: Package artifact
         env:
-          VARIANT: ${{ matrix.variant }}
           ARCH: ${{ matrix.arch }}
         run: |
           tar --sort=name \
             --mtime='UTC 2020-01-01' \
             --owner=0 --group=0 --numeric-owner \
-            -cJf "artifacts/ffmpeg-9.1-musl-$VARIANT-$ARCH.tar.xz" \
+            -cJf "artifacts/ffmpeg-9.1-musl-full-$ARCH.tar.xz" \
             -C dist/opt ffmpeg
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ffmpeg-9.1-${{ matrix.variant }}-${{ matrix.arch }}
+          name: ffmpeg-9.1-full-${{ matrix.arch }}
           path: artifacts/*
           if-no-files-found: error
 

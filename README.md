@@ -1,7 +1,7 @@
 # ffmpeg-musl
 
 FFmpeg builds for Alpine/musl. **master is autobuilt daily**; 9.1 weekly.
-The bot uses the master trimmed asset.
+The bot uses the master full asset.
 
 ## Versions
 
@@ -13,19 +13,14 @@ The bot uses the master trimmed asset.
 Older 7.x/8.x/9.0 builds were removed to keep CI bounded and avoid
 toolchain/API drift.
 
-Two variants per version:
-
-- **full** — Alpine community/ffmpeg feature set (all codecs, filters, devices,
-  and protocols Alpine ships).
-- **trimmed** — only the codecs/filters the bot uses: x264/x265, vpx, dav1d,
-  webp, opus/vorbis/mp3lame, fontconfig/freetype/fribidi/harfbuzz, libass,
-  libxml2, OpenSSL, zlib, VAAPI, and libvpl on x86_64.
+One variant per version: the **full** Alpine community/ffmpeg feature set (all
+codecs, filters, devices, and protocols Alpine ships). Nothing is trimmed.
 
 Assets:
 
 ```
-ffmpeg-master-musl-<variant>-<arch>.tar.xz   (dated master releases)
-ffmpeg-9.1-musl-<variant>-<arch>.tar.xz      (dated 9.1 releases)
+ffmpeg-master-musl-full-<arch>.tar.xz   (dated master releases)
+ffmpeg-9.1-musl-full-<arch>.tar.xz      (dated 9.1 releases)
 SHA256SUMS
 ```
 
@@ -41,7 +36,7 @@ Every successful run publishes exactly one new dated release:
 - `autobuild-master-YYYY-MM-DD-HH-MM` — daily master build, marked Latest
 - `autobuild-9.1-YYYY-MM-DD-HH-MM` — weekly 9.1 build
 
-Each release contains the four tarballs and `SHA256SUMS`. Only master
+Each release contains the two tarballs and `SHA256SUMS`. Only master
 releases are marked Latest, so `releases/latest/download` always resolves the
 newest master build. Pin a dated tag for reproducible installs.
 
@@ -51,10 +46,10 @@ for up to 24 months are kept. Older releases and tags are deleted.
 ## Build
 
 - master: `.github/workflows/ffmpeg-master.yml`; daily `0 4 * * *`,
-  Dockerfile changes, manual dispatch; 4 jobs; one dated
+  Dockerfile changes, manual dispatch; 2 jobs; one dated
   `autobuild-master-*` release per run, marked Latest.
 - 9.1: `.github/workflows/ffmpeg-musl.yml`; weekly `0 4 * * 1`, Dockerfile
-  changes, manual dispatch; 4 jobs; one dated `autobuild-9.1-*` release per
+  changes, manual dispatch; 2 jobs; one dated `autobuild-9.1-*` release per
   run, not marked Latest.
 
 Standard public runners, native x86_64/aarch64. The master tarball floats;
@@ -62,15 +57,15 @@ release sources are SHA-256 pinned.
 
 ## Install
 
-Master, newest build, trimmed:
+Master, newest build:
 
 ```sh
 BASE=https://github.com/its-benjamin/ffmpeg-musl/releases/latest/download
 curl -fsSLO "$BASE/SHA256SUMS"
-curl -fsSLO "$BASE/ffmpeg-master-musl-trimmed-x86_64.tar.xz"
+curl -fsSLO "$BASE/ffmpeg-master-musl-full-x86_64.tar.xz"
 sha256sum -c --ignore-missing SHA256SUMS
 mkdir -p /opt
-tar -xJf ffmpeg-master-musl-trimmed-x86_64.tar.xz -C /opt
+tar -xJf ffmpeg-master-musl-full-x86_64.tar.xz -C /opt
 /opt/ffmpeg/bin/ffmpeg -version
 ```
 
@@ -83,7 +78,7 @@ Pin a dated master build by replacing `latest/download` with
 TAG=autobuild-9.1-YYYY-MM-DD-HH-MM
 BASE=https://github.com/its-benjamin/ffmpeg-musl/releases/download/$TAG
 curl -fsSLO "$BASE/SHA256SUMS"
-curl -fsSLO "$BASE/ffmpeg-9.1-musl-trimmed-x86_64.tar.xz"
+curl -fsSLO "$BASE/ffmpeg-9.1-musl-full-x86_64.tar.xz"
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -91,15 +86,7 @@ The downloaded tarball must print `OK`.
 
 ## Runtime libraries
 
-Trimmed:
-
-```
-libgcc x264-libs x265-libs libvpx dav1d libwebp libwebpmux lame-libs opus
-libvorbis freetype fontconfig fribidi harfbuzz libass libxml2 libcrypto3
-libssl3 zlib libva libdrm libx11
-```
-
-Add `libvpl` on x86_64. Full uses the `ffmpeg-libav*` dependency set:
+The full build uses the `ffmpeg-libav*` dependency set:
 
 ```
 libgcc libSvtAv1Enc aom-libs libdav1d libjxl lame-libs opus rav1e-libs
