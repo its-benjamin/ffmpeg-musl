@@ -144,7 +144,7 @@ RUN set -eux; \
     /opt/ffmpeg/bin/ffprobe -version; \
     { \
         /opt/ffmpeg/bin/ffmpeg -hide_banner -version | sed -n '1p'; \
-        /opt/ffmpeg/bin/ffmpeg -hide_banner -version | sed -n 's/^  configuration: //p'; \
+        /opt/ffmpeg/bin/ffmpeg -hide_banner -version | sed -n '2p;s/^configuration: //p'; \
         echo; \
         echo '# hwaccels'; \
         /opt/ffmpeg/bin/ffmpeg -hide_banner -hwaccels | sed '1d' | sort; \
